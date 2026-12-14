@@ -13,8 +13,10 @@ internal class EinkRenderEffect {
     private val shader = RuntimeShader(EINK_SHADER)
 
     /** [lineStrength] is a fraction from 0 to 1. */
-    fun create(gamma: Float, lineStrength: Float): RenderEffect {
-        shader.setFloatUniform("gamma", gamma)
+    fun create(gamma: Float, lineStrength: Float, inverseTone: Boolean = false): RenderEffect {
+        shader.setFloatUniform("toneStrength", (gamma - 1f) * EINK_TONE_STRENGTH)
+        shader.setFloatUniform("shadowLimit", EINK_SHADOW_LIMIT)
+        shader.setFloatUniform("inverseTone", if (inverseTone) 1f else 0f)
         shader.setFloatUniform("lineStrength", lineStrength)
         return RenderEffect.createRuntimeShaderEffect(shader, "page")
     }
@@ -22,7 +24,9 @@ internal class EinkRenderEffect {
 
 private const val EINK_SHADER = """
 uniform shader page;
-uniform float gamma;
+uniform float toneStrength;
+uniform float shadowLimit;
+uniform float inverseTone;
 uniform float lineStrength;
 
 const float3 LUMA = float3(0.2126, 0.7152, 0.0722);
@@ -30,6 +34,21 @@ const float3 LUMA = float3(0.2126, 0.7152, 0.0722);
 float luminanceAt(float2 position) {
     half4 color = page.eval(position);
     return dot(float3(color.rgb), LUMA) + 1.0 - float(color.a);
+}
+
+float toneScale(float3 rgb) {
+    float peak = max(rgb.r, max(rgb.g, rgb.b));
+    if (peak <= shadowLimit || toneStrength == 0.0) return 1.0;
+    float span = 1.0 - shadowLimit;
+    float t = (peak - shadowLimit) / span;
+    float mapped;
+    if (inverseTone > 0.0) {
+        float b = 1.0 - toneStrength * t;
+        mapped = 2.0 * t / (b + sqrt(b * b + 4.0 * toneStrength * t * t));
+    } else {
+        mapped = t / (1.0 + toneStrength * t * (1.0 - t));
+    }
+    return (shadowLimit + span * mapped) / peak;
 }
 
 half4 main(float2 position) {
@@ -48,6 +67,6 @@ half4 main(float2 position) {
         float edge = max(0.0, center - near);
         gain -= lineStrength * 0.85 * smoothstep(0.08, 0.42, edge) * edge / max(center, 0.001);
     }
-    return half4(pow(rgb, float3(gamma)) * gain * color.a, color.a);
+    return half4(rgb * (toneScale(rgb) * gain * color.a), color.a);
 }
 """

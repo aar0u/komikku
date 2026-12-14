@@ -77,7 +77,7 @@ private class EinkViewportChrome(private val preferences: ReaderPreferences) : V
     }
 
     private fun compensate(settings: Settings): RenderEffect {
-        val inverse = shader.create(1f / settings.gamma, 0f)
+        val inverse = shader.create(settings.gamma, 0f, inverseTone = true)
         if (!settings.grayscale && !settings.inverted) return inverse
         // Pre-compensate the eventual painted color, then undo invert so the parent paint can reapply it.
         val filter = ColorMatrixColorFilter(readerColorMatrix(settings.grayscale, settings.inverted))
