@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderButton
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderTransitionView
+import eu.kanade.tachiyomi.ui.reader.viewer.preserveEinkChrome
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
 import kotlinx.coroutines.Job
@@ -69,6 +70,9 @@ class PagerTransitionHolder(
             // KMK <--
         )
         addView(transitionView)
+        // KMK -->
+        pagesContainer.preserveEinkChrome()
+        // KMK <--
         addView(pagesContainer)
 
         transitionView.bind(transition, viewer.downloadManager, viewer.activity.viewModel.manga)

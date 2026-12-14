@@ -22,6 +22,8 @@ permissions:
 
 jobs:
   build:
+    # The E Ink fork publishes its own FOSS release on master pushes.
+    if: github.repository != 'aar0u/komikku' || github.event_name != 'push'
     name: Build app
     runs-on: 'ubuntu-24.04'
 

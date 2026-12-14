@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pref_eink_darkening">加深（墨水屏）</string>
+    <string name="pref_eink_gamma">加深强度（Gamma）</string>
+    <string name="pref_eink_line_thickening">线条加粗</string>
     <string name="action_source_search">在源中搜索</string>
     <string name="action_toggle_nsfw_only">切换至仅 NSFW</string>
     <string name="action_bulk_select">批量选择模式</string>
