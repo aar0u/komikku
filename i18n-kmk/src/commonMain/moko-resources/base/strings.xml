@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="pref_eink_darkening">Darken for E Ink</string>
-    <string name="pref_eink_gamma">Gamma</string>
-    <string name="pref_eink_line_thickening">Line thickening</string>
+    <string name="pref_eink_gamma">Darkening strength</string>
+    <string name="pref_eink_line_thickening">Line darkening</string>
     <!-- Actions -->
     <string name="action_search_for_source">Search for sources</string>
     <string name="action_source_search">Search in source</string>
