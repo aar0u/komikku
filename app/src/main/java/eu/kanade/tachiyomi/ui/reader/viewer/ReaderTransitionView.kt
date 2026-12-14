@@ -36,6 +36,9 @@ class ReaderTransitionView @JvmOverloads constructor(
 
     init {
         layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+        // KMK -->
+        preserveEinkChrome()
+        // KMK <--
     }
 
     fun bind(transition: ChapterTransition, downloadManager: DownloadManager, manga: Manga?) {

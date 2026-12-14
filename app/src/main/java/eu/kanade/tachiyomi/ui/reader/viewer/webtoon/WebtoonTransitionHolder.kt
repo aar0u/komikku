@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderTransitionView
+import eu.kanade.tachiyomi.ui.reader.viewer.preserveEinkChrome
 import eu.kanade.tachiyomi.util.system.dpToPx
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -66,6 +67,9 @@ class WebtoonTransitionHolder(
         }
 
         layout.addView(transitionView)
+        // KMK -->
+        pagesContainer.preserveEinkChrome()
+        // KMK <--
         layout.addView(pagesContainer, childParams)
     }
 

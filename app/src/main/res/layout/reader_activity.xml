@@ -7,11 +7,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- KMK: Gamma must run after the viewer container's grayscale/invert paint. -->
         <FrameLayout
-            android:id="@+id/viewer_container"
+            android:id="@+id/eink_viewport"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:descendantFocusability="blocksDescendants" />
+            android:layout_height="match_parent">
+            <FrameLayout
+                android:id="@+id/viewer_container"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:descendantFocusability="blocksDescendants" />
+        </FrameLayout>
 
     </FrameLayout>
 

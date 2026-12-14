@@ -1,0 +1,68 @@
+name: E Ink release
+
+on:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'aar0u/komikku'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      BUILD_TOOLS_VERSION: '35.0.1'
+      APK: Komikku-EInk-arm64-v8a.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+
+      - name: Set up Android build tools
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;$BUILD_TOOLS_VERSION"
+
+      - name: Build FOSS APK
+        run: ./gradlew spotlessCheck assembleFoss
+
+      - name: Sign and verify arm64 APK
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          : "${SIGNING_KEY:?Missing SIGNING_KEY secret}"
+          KEY_STORE_PASSWORD=$(jq -er '.password | strings | select(length > 0)' <<< "$SIGNING_KEY")
+          export KEY_STORE_PASSWORD
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          jq -er '.keystore | strings | select(length > 0)' <<< "$SIGNING_KEY" | base64 --decode > "$work/signing.keystore"
+          dir=app/build/outputs/apk/foss
+          apk=$(jq -er '.elements[] | select(any(.filters[]; .filterType == "ABI" and .value == "arm64-v8a")) | .outputFile' "$dir/output-metadata.json")
+          tools="$ANDROID_SDK_ROOT/build-tools/$BUILD_TOOLS_VERSION"
+          "$tools/zipalign" -P 16 -f 4 "$dir/$apk" "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/signing.keystore" \
+            --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_STORE_PASSWORD --out "$APK" "$work/aligned.apk"
+          "$tools/apksigner" verify "$APK"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="eink-${GITHUB_SHA:0:12}"
+          gh release create "$tag" "$APK" --target "$GITHUB_SHA" --generate-notes --latest

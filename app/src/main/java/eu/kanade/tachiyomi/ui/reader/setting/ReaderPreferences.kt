@@ -161,6 +161,12 @@ class ReaderPreferences(
 
     val invertedColors: Preference<Boolean> = preferenceStore.getBoolean("pref_inverted_colors", false)
 
+    // KMK -->
+    val einkDarkening: Preference<Boolean> = preferenceStore.getBoolean("kmk_eink_darkening", false)
+    val einkGamma: Preference<Int> = preferenceStore.getInt("kmk_eink_gamma_tenths", 40)
+    val einkLineStrength: Preference<Int> = preferenceStore.getInt("kmk_eink_line_strength", 0)
+    // KMK <--
+
     // endregion
 
     // region Controls
