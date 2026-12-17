@@ -8,7 +8,6 @@ import eu.kanade.tachiyomi.ui.reader.setting.einkGammaFactor
 import eu.kanade.tachiyomi.ui.reader.setting.einkLineStrengthRange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -23,7 +22,6 @@ internal fun View.bindEinkPageDarkening(preferences: ReaderPreferences, scope: C
         preferences.einkGamma.changes(),
         preferences.einkLineStrength.changes(),
     ) { enabled, gamma, strength -> EinkDarkeningValues.from(enabled, gamma, strength) }
-        .distinctUntilChanged()
         .onEach(darkening::apply)
         .launchIn(scope)
 }
