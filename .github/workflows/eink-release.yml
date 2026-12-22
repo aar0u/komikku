@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -60,9 +60,20 @@ jobs:
             --ks-pass env:KEY_STORE_PASSWORD --key-pass env:KEY_STORE_PASSWORD --out "$APK" "$work/aligned.apk"
           "$tools/apksigner" verify "$APK"
 
-      - name: Publish GitHub release
+      # versionCode stays at the upstream value: the app picks data migrations by it, so a higher one would skip them.
+      - name: Publish rolling release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          tag="eink-${GITHUB_SHA:0:12}"
-          gh release create "$tag" "$APK" --target "$GITHUB_SHA" --generate-notes --latest
+          set -euo pipefail
+          version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/foss/output-metadata.json)
+          title="Komikku E Ink v$version (${GITHUB_SHA:0:7})"
+          notes="Source: https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          if gh release view rolling > /dev/null 2>&1; then
+            gh release upload rolling "$APK" --clobber
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/rolling" -f sha="$GITHUB_SHA" -F force=true --silent
+            gh release edit rolling --title "$title" --notes "$notes" --latest
+          else
+            gh release create rolling "$APK" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest
+          fi
